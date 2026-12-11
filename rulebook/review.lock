@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "accepted": {},
+  "latest_accepted_rev": "0139619900690a6734193cced6d65a4b3ad1bca0",
+  "requirements": {
+    "line-width": {
+      "rev": "0139619900690a6734193cced6d65a4b3ad1bca0",
+      "text": "- **Lines are at most 160 columns**: `rustfmt` wraps code, `just lint` fails on a comment or string it cannot wrap.\n",
+      "facts": 1
+    }
+  },
+  "facts": {
+    "Acceptance does not rewrite YAML or project files": {
+      "rev": "0139619900690a6734193cced6d65a4b3ad1bca0",
+      "identity": "0e3faa4aa181",
+      "origin": "rulebook/rules.yaml",
+      "places": {
+        "source README.md ((paragraph (inline) @p) (#match? @p \"rewrite the YAML or the project files\"))": "6992ec287c19"
+      }
+    },
+    "THIRD-PARTY-NOTICES.md is written by `just notices`, and the gate fails when it is out of date": {
+      "rev": "0139619900690a6734193cced6d65a4b3ad1bca0",
+      "identity": "b37d41319d00",
+      "origin": "rulebook/facts.yaml",
+      "places": {
+        "evidence justfile ((recipe (recipe_header name: (identifier) @n)) @recipe (#match? @n \"^notices(-check)?$\"))": "2dbdf8374f84",
+        "source README.md ((list_item) @item (#match? @item \"THIRD-PARTY-NOTICES.md\"))": "de9966ca05a5"
+      }
+    },
+    "Tessera judges itself, and the tests run its rulebook on the repository": {
+      "rev": "0139619900690a6734193cced6d65a4b3ad1bca0",
+      "identity": "31ef7d5b2853",
+      "origin": "rulebook/facts.yaml",
+      "places": {
+        "evidence crates/cli/tests/own_repository.rs ((function_item name: (identifier) @n) @fn (#eq? @n \"tessera_finds_its_own_repository_consistent\"))": "6d71a2cb385d",
+        "source README.md ((paragraph (inline) @p) (#match? @p \"^Tessera judges itself\"))": "2ef97a58445f"
+      }
+    },
+    "`tessera tree` prints the syntax tree of a file": {
+      "rev": "0139619900690a6734193cced6d65a4b3ad1bca0",
+      "identity": "bbf914c8de34",
+      "origin": "rulebook/facts.yaml",
+      "places": {
+        "evidence crates/cli/src/commands/tree.rs ((function_item name: (identifier) @n) @fn (#eq? @n \"show_tree\"))": "c39dfc8b323b",
+        "source README.md ((pipe_table_row) @row (#match? @row \"tessera tree\"))": "3fcb95e81c88"
+      }
+    },
+    "the README installs the package that is called tessera": {
+      "rev": "0139619900690a6734193cced6d65a4b3ad1bca0",
+      "identity": "4382ff4fb4dd",
+      "origin": "rulebook/facts.yaml",
+      "places": {
+        "evidence crates/cli/Cargo.toml (?m)^name = \"(?<name>[a-z]+)\"": "4e20469e6b8b",
+        "source README.md Install": "fd292975f6d8"
+      }
+    },
+    "the README names the check that reports missing recipes": {
+      "rev": "0139619900690a6734193cced6d65a4b3ad1bca0",
+      "identity": "7db11252c7cb",
+      "origin": "rulebook/facts.yaml",
+      "places": {
+        "evidence rulebook/checks.yaml (?m)^  - name: (?<name>(every just recipe|the README lists).+)$": "b0d757b91fc7",
+        "source README.md ((paragraph (inline) @p) (#match? @p \"every just recipe the documents name\"))": "c167a2860f1c"
+      }
+    },
+    "the exit code of `tessera check` is 1 when anything disagrees and 0 when nothing does": {
+      "rev": "0139619900690a6734193cced6d65a4b3ad1bca0",
+      "identity": "dc9654da4bad",
+      "origin": "rulebook/facts.yaml",
+      "places": {
+        "evidence crates/cli/src/commands/project_check.rs check_project": "71c28afee292",
+        "source README.md ((paragraph (inline) @p) (#match? @p \"The exit code is 1\"))": "c167a2860f1c"
+      }
+    },
+    "the handbook describes the keys of a fault as the schema reads them": {
+      "rev": "0139619900690a6734193cced6d65a4b3ad1bca0",
+      "identity": "5ff52bb77c54",
+      "origin": "rulebook/facts.yaml",
+      "places": {
+        "evidence crates/manifest/src/schema.rs ((enum_item name: (type_identifier) @n) @type (#eq? @n \"Fault\"))": "b78658710d2e",
+        "source handbook/rulebook.md Faults": "63023e0dd070"
+      }
+    },
+    "the handbook describes the keys of a shape as the schema reads them": {
+      "rev": "0139619900690a6734193cced6d65a4b3ad1bca0",
+      "identity": "0fd051f53147",
+      "origin": "rulebook/facts.yaml",
+      "places": {
+        "evidence crates/manifest/src/schema.rs ([(struct_item name: (type_identifier) @n) (enum_item name: (type_identifier) @n)] @type (#match? @n \"^(Shape|On|Must)$\"))": "16fed9fbc05a",
+        "source handbook/rulebook.md Shapes": "5be8f4659ff4"
+      }
+    },
+    "the handbook describes the keys of an entity as the schema reads them": {
+      "rev": "0139619900690a6734193cced6d65a4b3ad1bca0",
+      "identity": "57a777104403",
+      "origin": "rulebook/facts.yaml",
+      "places": {
+        "evidence crates/manifest/src/schema.rs ([(struct_item name: (type_identifier) @n) (enum_item name: (type_identifier) @n)] @type (#match? @n \"^(Entity|Link)$\"))": "8aca4bb4ba8e",
+        "source handbook/rulebook.md Entities": "0c871da34bc0"
+      }
+    },
+    "the handbook describes the kinds of check the schema has": {
+      "rev": "0139619900690a6734193cced6d65a4b3ad1bca0",
+      "identity": "68cfc8faab2c",
+      "origin": "rulebook/facts.yaml",
+      "places": {
+        "evidence crates/manifest/src/schema.rs ((enum_item name: (type_identifier) @n) @type (#eq? @n \"Check\"))": "c9312bb0f366",
+        "source handbook/rulebook.md Checks": "f6432a63da4d"
+      }
+    },
+    "the handbook lists the keys of a side as the schema reads them": {
+      "rev": "0139619900690a6734193cced6d65a4b3ad1bca0",
+      "identity": "29a165b2f725",
+      "origin": "rulebook/facts.yaml",
+      "places": {
+        "evidence crates/manifest/src/schema.rs ((struct_item name: (type_identifier) @n) @type (#eq? @n \"Side\"))": "b18f38ac5b0a",
+        "source handbook/rulebook.md A side": "4a9728ac7c32"
+      }
+    },
+    "the maximum line width the documents state is the one the formatter and the lint keep": {
+      "rev": "0139619900690a6734193cced6d65a4b3ad1bca0",
+      "identity": "8850ace60993",
+      "origin": "rulebook/facts.yaml",
+      "places": {
+        "evidence justfile ((recipe (recipe_header name: (identifier) @n)) @recipe (#eq? @n \"lint\"))": "1ee9032ff6ab",
+        "evidence rustfmt.toml max_width = (?<width>[0-9]+)": "be057d4ca44c",
+        "requirement line-width": "ea88b89b390c"
+      }
+    }
+  }
+}
