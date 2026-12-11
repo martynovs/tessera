@@ -64,12 +64,12 @@
       }
     },
     "the exit code of `tessera check` is 1 when anything disagrees and 0 when nothing does": {
-      "rev": "0139619900690a6734193cced6d65a4b3ad1bca0",
+      "rev": "637b23da4433bd96e8410a4ea9c003048aab4ba0",
       "identity": "dc9654da4bad",
       "origin": "rulebook/facts.yaml",
       "places": {
-        "evidence crates/cli/src/commands/project_check.rs check_project": "71c28afee292",
-        "source README.md ((paragraph (inline) @p) (#match? @p \"The exit code is 1\"))": "c167a2860f1c"
+        "evidence crates/cli/src/commands/project_check.rs check_project [selector:c95289841991]": "matches:3e6d578e2c68",
+        "source README.md ((paragraph (inline) @p) (#match? @p \"The exit code is 1\")) [selector:58db64277667]": "matches:2eae522f3924"
       }
     },
     "the handbook describes the keys of a fault as the schema reads them": {
