@@ -21,6 +21,8 @@ pub struct FactPlace {
     pub line: usize,
     /// A description of the selector.
     pub selector: String,
+    /// A fingerprint of the complete selector, independent of its display label.
+    pub selector_id: String,
     /// What it matched, without whitespace normalization.
     pub text: String,
 }
@@ -98,11 +100,28 @@ pub fn read_facts<'a>(source: &dyn Source, sections: &'a Sections, requirements:
     Ok(result)
 }
 
+/// Reads only the selected places of one fact, without evaluating other facts or rules.
+/// # Errors
+/// When a selector cannot be run.
+pub fn read_fact_places<'a>(source: &dyn Source, entry: &'a Located<Fact>) -> Result<ReadFact<'a>, GraphError> {
+    let places = read_places(source, &entry.file, &entry.entry, &mut Vec::new())?;
+    Ok(ReadFact {
+        file: &entry.file,
+        fact: &entry.entry,
+        places,
+    })
+}
+
 fn read_places(source: &dyn Source, origin: &str, fact: &Fact, problems: &mut Vec<Problem>) -> Result<Vec<FactPlace>, GraphError> {
     let mut points = Vec::new();
     for (evidence, places) in [(false, &fact.source), (true, &fact.evidence)] {
+        let mut occurrences = BTreeMap::<_, usize>::new();
         for place in places.as_ref().map_or_default(OneOrList::as_slice) {
-            let mut selected = select(source, place, evidence)?;
+            let identity = crate::fingerprint(&serde_json::to_string(place).unwrap_or_default());
+            let occurrence = occurrences.entry(identity.clone()).or_default();
+            let selector_id = if *occurrence == 0 { identity } else { format!("{identity}.{occurrence}") };
+            *occurrence += 1;
+            let mut selected = select(source, place, evidence, &selector_id)?;
             if selected.is_empty() {
                 let file = place.file.as_deref().unwrap_or("the selected files");
                 let selector = description(place);
@@ -124,7 +143,7 @@ fn description(place: &Place) -> String {
     place.take.clone().unwrap_or_else(|| "the file".to_owned())
 }
 
-fn select(source: &dyn Source, place: &Place, evidence: bool) -> Result<Vec<FactPlace>, GraphError> {
+fn select(source: &dyn Source, place: &Place, evidence: bool, selector_id: &str) -> Result<Vec<FactPlace>, GraphError> {
     let mut out = Vec::new();
     for (file, full) in selected_files(source, place)? {
         if !evidence && !Path::new(&file).extension().is_some_and(|ext| ext.eq_ignore_ascii_case("md")) {
@@ -142,6 +161,7 @@ fn select(source: &dyn Source, place: &Place, evidence: bool) -> Result<Vec<Fact
                     evidence,
                     file: file.clone(),
                     selector: selector.clone(),
+                    selector_id: selector_id.to_owned(),
                     line,
                     text,
                 });

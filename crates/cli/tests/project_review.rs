@@ -4,6 +4,8 @@ use serde_json::Value;
 
 use crate::support::{Fixture, LIB, SPEC as PUBLIC_ANSWER, run};
 
+mod selector_diff;
+
 const RULE: &str = r#"
 requirements:
   - id: answer

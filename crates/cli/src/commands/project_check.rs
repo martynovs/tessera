@@ -7,6 +7,7 @@ use tessera_graph::{GraphError, Memory, evaluate, judge_relationships, read_all}
 use tessera_manifest::Sections;
 use tessera_review::{Change, Lock, Problem, RequirementText, read_facts, read_requirements, review_changes, review_findings};
 
+use super::recover_matches::HistoricalMatches;
 use crate::io::{Committed, Source, finish, out};
 
 pub(super) fn report<T: Serialize>(value: &T, json: bool) -> Result<()> {
@@ -27,7 +28,8 @@ pub fn check_project(source: &Source, json: bool) -> Result<ExitCode> {
     let project = Committed::open(&source.project, &source.commit()?, memory.as_deref())?;
     let requirements = read_requirements(&project, &sections)?;
     let facts = read_facts(&project, &sections, &requirements)?;
-    let lock = source.lock()?;
+    let mut lock = source.lock()?;
+    HistoricalMatches::new(&source.project, memory.as_deref()).restore(&facts, &mut lock, &[]);
     let mut findings: Vec<_> = review_changes(&requirements, &facts, &lock, &[]).iter().map(Change::problem).collect();
     findings.extend(requirements.problems);
     findings.extend(facts.problems);

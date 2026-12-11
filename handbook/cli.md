@@ -49,6 +49,9 @@ to have Tessera fetch the selected inputs again.
 The lock stores the selected requirement text verbatim. It does not duplicate code, tests, or models: a fact's diff reads the old evidence
 from Git at its own accepted revision and re-runs the old selectors. The text shown is what those selectors selected, not the full files.
 
+For older locks, Tessera recovers the original selected matches from the accepted Git revision. If it cannot verify them, it asks you to review
+and accept the fact again. Accepting an unchanged fact with recoverable matches upgrades its fingerprints without moving its accepted revision.
+
 ## Mutants
 
 Exit code 0 means every mutant was caught, 1 means at least one survived or could not be applied, and 2 means the rules could not be run.

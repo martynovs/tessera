@@ -6,6 +6,7 @@ mod history;
 mod mutants;
 mod project_check;
 mod project_review;
+mod recover_matches;
 mod replay;
 mod review;
 mod tree;

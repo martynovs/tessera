@@ -125,6 +125,23 @@ pub fn fingerprint_of<'a>(lines: impl IntoIterator<Item = &'a str>) -> String {
         }
         hasher.update(line.as_bytes());
     }
+    short_hash(hasher)
+}
+
+/// The prefix distinguishes a match-aware fingerprint from a previous newline-joined fingerprint.
+pub(crate) const MATCH_FINGERPRINT: &str = "matches:";
+
+pub(crate) fn fingerprint_matches(matches: &[&str]) -> String {
+    let mut hasher = Sha1::new();
+    for text in matches {
+        let length = u64::try_from(text.len()).expect("a string length fits in u64");
+        hasher.update(length.to_be_bytes());
+        hasher.update(text.as_bytes());
+    }
+    format!("{MATCH_FINGERPRINT}{}", short_hash(hasher))
+}
+
+fn short_hash(hasher: Sha1) -> String {
     hasher.finalize().iter().take(6).fold(String::with_capacity(12), |mut hex, byte| {
         write!(hex, "{byte:02x}").expect("writing to a String cannot fail");
         hex

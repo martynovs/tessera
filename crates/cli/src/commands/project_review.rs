@@ -1,4 +1,4 @@
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 use std::process::ExitCode;
 
@@ -6,9 +6,10 @@ use anyhow::{Result, bail};
 use serde::Serialize;
 use tessera_corpus::Source as _;
 use tessera_manifest::{OneOrList, Sections};
-use tessera_review::{Change, Problem, accept_fact, accept_requirement, read_facts, read_requirements, review_changes};
+use tessera_review::{Change, FactPlace, Problem, accept_fact, accept_requirement, read_fact_places, read_facts, read_requirements, review_changes};
 
 use super::project_check::report;
+use super::recover_matches::HistoricalMatches;
 use super::review::{accept_checks, show_reviews};
 use crate::io::{Committed, Source, git};
 
@@ -34,9 +35,11 @@ pub fn review_project(source: &Source, ids: &[String], json: bool) -> Result<Exi
     let project = Committed::open(&source.project, &source.commit()?, memory.as_deref())?;
     let requirements = read_requirements(&project, &sections)?;
     let facts = read_facts(&project, &sections, &requirements)?;
+    let mut lock = source.lock()?;
+    HistoricalMatches::new(&source.project, memory.as_deref()).restore(&facts, &mut lock, ids);
     report(
         &Review {
-            changed: review_changes(&requirements, &facts, &source.lock()?, ids),
+            changed: review_changes(&requirements, &facts, &lock, ids),
         },
         json,
     )?;
@@ -102,6 +105,7 @@ pub fn accept_project(source: &Source, ids: &[String], all: bool, json: bool) ->
     let requirements = read_requirements(&project, &sections)?;
     let facts = read_facts(&project, &sections, &requirements)?;
     let mut lock = source.lock()?;
+    let mut histories = HistoricalMatches::new(&source.project, memory.as_deref());
     let mut result = Acceptance::default();
     let mut seen = BTreeSet::new();
     for (id, req) in &requirements.items {
@@ -156,6 +160,7 @@ pub fn accept_project(source: &Source, ids: &[String], all: bool, json: bool) ->
                 message: format!("{name} was not accepted; see `tessera check`"),
             });
         } else {
+            histories.prepare_acceptance(name, &mut lock);
             accept_fact(&mut lock, fact, &requirements, &rev);
             if let Some(path) = relative(&root, fact.file)
                 && let Some(saved) = lock.facts.get_mut(name)
@@ -187,6 +192,82 @@ fn diff(old: &str, new: &str, header: &str) {
     }
 }
 
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+struct PlaceKey<'a> {
+    evidence: bool,
+    file: &'a str,
+    selector: &'a str,
+}
+
+fn text_by_selector(points: &[FactPlace]) -> BTreeMap<PlaceKey<'_>, Vec<&str>> {
+    let mut groups = BTreeMap::<_, Vec<_>>::new();
+    for point in points {
+        let key = PlaceKey {
+            evidence: point.evidence,
+            file: &point.file,
+            selector: &point.selector_id,
+        };
+        groups.entry(key).or_default().push(point.text.as_str());
+    }
+    groups
+}
+
+fn diff_matches(file: &str, before: &[&str], after: &[&str]) {
+    // Match identical selections before comparing lines within changed selections.
+    for change in similar::capture_diff_slices(similar::Algorithm::Myers, before, after) {
+        let (tag, old, new) = change.as_tag_tuple();
+        if tag == similar::DiffTag::Equal {
+            continue;
+        }
+        let removed = before.get(old).unwrap_or_default();
+        let added = after.get(new).unwrap_or_default();
+        for index in 0..removed.len().max(added.len()) {
+            let old = removed.get(index).copied();
+            let new = added.get(index).copied();
+            match (old, new) {
+                (Some(""), None) => eprintln!("{file}: removed an empty match"),
+                (None, Some("")) => eprintln!("{file}: added an empty match"),
+                _ => diff(old.unwrap_or_default(), new.unwrap_or_default(), file),
+            }
+        }
+    }
+}
+
+fn diff_unpaired<'a>(mut before: BTreeMap<PlaceKey<'a>, Vec<&'a str>>, mut after: BTreeMap<PlaceKey<'a>, Vec<&'a str>>) {
+    // A selector edit may leave exactly the same ordered matches in the same file and role.
+    before.retain(|place, text| {
+        let same = after
+            .iter()
+            .find(|(other, matches)| other.file == place.file && other.evidence == place.evidence && *matches == text);
+        if let Some((&key, _)) = same {
+            after.remove(&key);
+            false
+        } else {
+            true
+        }
+    });
+    for (place, old) in before {
+        diff_matches(place.file, &old, &[]);
+    }
+    for (place, current) in after {
+        diff_matches(place.file, &[], &current);
+    }
+}
+
+fn diff_places(before: &[FactPlace], after: &[FactPlace]) {
+    let mut before = text_by_selector(before);
+    let mut after = text_by_selector(after);
+    before.retain(|place, old| {
+        if let Some(current) = after.remove(place) {
+            diff_matches(place.file, old, &current);
+            false
+        } else {
+            true
+        }
+    });
+    diff_unpaired(before, after);
+}
+
 /// Prints a requirement or fact diff. Old code is read from the accepted Git revision.
 ///
 /// # Errors
@@ -210,26 +291,15 @@ pub fn diff_project(source: &Source, id: &str) -> Result<ExitCode> {
     };
     let mut before_sections = Sections::default();
     before_sections.add(&yaml, &accepted.origin)?;
-    let before_requirements = read_requirements(&previous, &sections)?;
-    let before = read_facts(&previous, &before_sections, &before_requirements)?;
-    let after = read_facts(&project, &sections, &requirements)?;
-    let Some(before) = before.items.get(id) else {
+    let Some(old_entry) = before_sections.facts.iter().find(|located| located.entry.name == id) else {
         bail!("{id} was not found at {}", accepted.rev);
     };
+    let before = read_fact_places(&previous, old_entry)?;
+    let after = read_facts(&project, &sections, &requirements)?;
     let after = after.items.get(id);
     let before_yaml = serde_yaml_ng::to_string(before.fact)?;
     let after_yaml = after.map(|after| serde_yaml_ng::to_string(after.fact)).transpose()?.unwrap_or_default();
     diff(&before_yaml, &after_yaml, &accepted.origin);
-    let current = after.into_iter().flat_map(|fact| &fact.places).collect::<Vec<_>>();
-    let same_place = |a: &tessera_review::FactPlace, b: &tessera_review::FactPlace| a.evidence == b.evidence && a.file == b.file && a.selector == b.selector;
-    for point in &before.places {
-        let text = current.iter().find(|other| same_place(point, other)).map_or("", |other| other.text.as_str());
-        diff(&point.text, text, &point.file);
-    }
-    for point in current {
-        if !before.places.iter().any(|old| same_place(old, point)) {
-            diff("", &point.text, &point.file);
-        }
-    }
+    diff_places(&before.places, after.map_or(&[][..], |fact| fact.places.as_slice()));
     Ok(ExitCode::SUCCESS)
 }

@@ -18,17 +18,17 @@ mod statements;
 mod units;
 mod write;
 
-pub use acceptance::{Change, accept_fact, accept_requirement, review_changes};
+pub use acceptance::{Change, accept_fact, accept_requirement, has_legacy_matches, restore_fact_matches, review_changes};
 pub use claims::{
     ClaimFinding, ClaimKind, Setup, Snapshot, check as check_claims, claim_refs, hash_of_claim, moved as moved_claims, review as review_claim, snapshot,
     stamp as stamp_claims,
 };
 pub use config::{Config, ConfigError, KINDS, hash_of, ref_key, refs_of, split_ref};
 pub use excerpt::excerpt;
-pub use fact_check::{FactPlace, Facts, ReadFact, read_facts};
+pub use fact_check::{FactPlace, Facts, ReadFact, read_fact_places, read_facts};
 pub use facts::StatementFacts;
 pub use findings::{Finding, Kind, check as check_evidence};
-pub use lock::{Accepted, Lock, LockError, VERSION as LOCK_VERSION, fingerprint, fingerprint_of};
+pub use lock::{Accepted, AcceptedFact, Lock, LockError, VERSION as LOCK_VERSION, fingerprint, fingerprint_of};
 pub use requirements::{Problem, RequirementText, Requirements, read_requirements};
 pub use resolve::{resolve, watches};
 pub use reviewed::{accept as accept_check, findings as review_findings, identity, moved_between, show as show_review};
