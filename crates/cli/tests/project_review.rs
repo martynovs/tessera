@@ -76,6 +76,44 @@ fn check_and_review_reuse_the_blobs_seeded_by_acceptance() {
 }
 
 #[test]
+fn check_reports_each_missing_fact_source_and_evidence_place() {
+    let fixture = project();
+    let rule = r#"
+facts:
+  - name: Node answers
+    source:
+      - file: missing.md
+      - files: spec.md
+        take: 'never written'
+    evidence:
+      - file: src/lib.rs
+        item: missing_function
+      - file: src/lib.rs
+        query: '((function_item name: (identifier) @n) (#eq? @n "absent"))'
+"#;
+    fixture.commit(&[("rulebook/answer.yaml", rule)], "declare unresolved fact places");
+    let result = at(&fixture, &["check", "--json"]);
+    assert_eq!(result.code, Some(1), "{} {}", result.err, result.out);
+    let report = json(&result.out);
+    let missing: Vec<_> = report["findings"]
+        .as_array()
+        .expect("findings")
+        .iter()
+        .filter(|finding| finding["kind"] == "gone")
+        .map(|finding| finding["message"].as_str().expect("message"))
+        .collect();
+    assert_eq!(missing.len(), 4, "{missing:?}");
+    assert!(missing.contains(&"Node answers: the file matched nothing in missing.md"));
+    assert!(missing.contains(&"Node answers: never written matched nothing in the selected files"));
+    assert!(missing.contains(&"Node answers: missing_function matched nothing in src/lib.rs"));
+    assert!(
+        missing
+            .iter()
+            .any(|message| message.contains("absent") && message.ends_with("matched nothing in src/lib.rs"))
+    );
+}
+
+#[test]
 fn requirements_lists_the_exact_text_after_exceptions() {
     let fixture = project();
     let listed = at(&fixture, &["requirements", "answer", "--json"]);

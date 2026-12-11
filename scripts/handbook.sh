@@ -15,10 +15,13 @@ mdbook-pele install "$work/pele"
 cp "$work/pele/"{pele.global.js,pele-init.js,pele.css} "$work/book/assets/"
 
 # The glossary is also the source of the prose lint's forbidden terms.
-{
-    printf '%s\n' 'extends: existence' 'message: "Use the term in the glossary instead of %s."' 'level: error' 'ignorecase: true' 'tokens:'
-    awk '/^Avoid: / { sub(/^Avoid: /, ""); printf("  - \047%s\047\n", $0) }' handbook/reference/glossary.md
-} > "$work/styles/Tessera/Glossary.yml"
+awk '/^[[:space:]]*_Avoid_:[[:space:]]/ {
+    sub(/^[[:space:]]*_Avoid_:[[:space:]]+/, ""); sub(/\.$/, "");
+    count = split($0, terms, /,[[:space:]]*/);
+    for (i = 1; i <= count; i++) print terms[i];
+}' handbook/reference/glossary.md |
+    jq -Rn '{extends: "existence", message: "Use the term in the glossary instead of %s.", level: "error",
+        ignorecase: true, tokens: [inputs | select(length > 0)]}' > "$work/styles/Tessera/Glossary.yml"
 printf '%s\n' 'StylesPath = styles' 'MinAlertLevel = error' '[*.md]' 'BasedOnStyles = Tessera' 'Vale.Repetition = YES' > "$work/.vale.ini"
 vale --config="$work/.vale.ini" handbook
 mdbook build "$work/book" --dest-dir "$(pwd)/tmp/handbook"

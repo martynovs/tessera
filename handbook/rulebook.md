@@ -5,16 +5,95 @@ keys say what each part is, and never the file's name. A rule can sit in any fil
 Names must be unique across the files. `tessera schema --out schema.json` writes the JSON Schema of these files, and a file that starts with
 `# yaml-language-server: $schema=schema.json` is checked by an editor against it.
 
-| Key | What it holds |
-|---|---|
-| `about` | One line: what this file is for. |
-| `checks` | Rules that compare what files say, or ask a person to read them together. Run by `tessera checks`. |
-| `entities` | What is read into a graph. Read by `tessera graph`. |
-| `shapes` | Rules over the entities of that graph. |
-| `faults` | One edit for each shape, which the shape must notice. Run by `tessera graph --faults`. |
-| `proofs` | Not read by Tessera: room for a project's own notes on what a test must break. |
+## What the YAML looks like
 
-The rulebook of this repository is [`rulebook/`](../rulebook): every example below is in it.
+This standalone example combines entries from Tessera's own [`rulebook/`](../rulebook) in one file. It shows where each key goes and how
+entries refer to one another. To try it here, save it outside `rulebook/` and pass that file to `--rulebook`. Adding it alongside the existing
+files would duplicate IDs and names.
+
+```yaml
+about: Selected checks from Tessera's own rulebook
+
+requirements:
+  - id: line-width
+    file: AGENTS.md
+    query: '((list_item) @item (#match? @item "Lines are at most"))'
+
+facts:
+  - name: the maximum line width the documents state is the one the formatter and the lint keep
+    requirement: line-width
+    evidence:
+      - file: rustfmt.toml
+        take: 'max_width = (?<width>[0-9]+)'
+        give: "$width"
+      - file: justfile
+        query: '((recipe (recipe_header name: (identifier) @n)) @recipe (#eq? @n "lint"))'
+
+  - name: Acceptance does not rewrite YAML or project files
+    source:
+      - file: README.md
+        query: '((paragraph (inline) @p) (#match? @p "rewrite the YAML or the project files"))'
+    statements:
+      - "`Tessera` must not `rewrite` `YAML`"
+      - "`Tessera` must not `rewrite` `project files`"
+
+rules:
+  - name: The no-rewrite policy covers YAML and project files
+    for: "`$tool` must not `rewrite` `YAML`"
+    require: "`$tool` must not `rewrite` `project files`"
+
+checks:
+  - name: every just recipe the documents name exists in the justfile
+    within:
+      - files: [README.md, AGENTS.md]
+        inline: true
+        query: '((code_span) @c (#match? @c "^`just [a-z]"))'
+        in: c
+        take: 'just (?<recipe>[a-z][a-z-]*)'
+        give: "$recipe"
+      - files: justfile
+        query: '(recipe_header name: (identifier) @recipe)'
+        give: "$recipe"
+
+entities:
+  - entity: Recipe
+    files: justfile
+    query: '(recipe_header name: (identifier) @recipe)'
+    give: "$recipe"
+    set: {name: "$recipe"}
+
+links:
+  - files: justfile
+    query: >-
+      (recipe_header name: (identifier) @recipe
+        (dependencies (dependency name: (identifier) @dependency)))
+    statements: "`Recipe:$recipe` `depends on` `Recipe:$dependency`"
+
+constraints:
+  - name: RecipeDependenciesAreAcyclic
+    entities: Recipe
+    must:
+      - acyclic: "depends on"
+        message: depends on itself through one or more recipes
+
+mutants:
+  - checks: RecipeDependenciesAreAcyclic
+    file: justfile
+    find: "coverage: crap"
+    replace: "coverage: gate"
+```
+
+The first fact names the requirement by its `id`. The second supplies statements for `rules:` to check. The recipe check compares values
+straight from files. The dependency constraint follows links between declared recipes, and the mutant introduces a cycle to verify that the
+constraint catches it.
+
+See [YAML structure](yaml-structure.md) for what each field accepts and [Checking a change](using.md) for the review workflow.
+
+## Compatibility syntax
+
+The sections below also describe older forms that Tessera can still read. Use facts for review in any rulebook with `requirements:` or
+`facts:`. `accept` handles legacy `reviewed:` checks only in a rulebook without either section. To view those legacy reviews, run
+`tessera review` without an item name or `--json`.
 
 ## A side
 
@@ -59,8 +138,7 @@ different values. The check that the README says how many checks this rulebook h
 numbers it found: `README.md:1  says three, there are 10`.
 
 **`reviewed`** takes any number of sides, which a person reads together: a statement in a document, and what keeps it true. The check is open
-until someone runs `tessera accept`, and open again whenever a side reads something other than it did when it was accepted. Several of the rules
-of this repository are of this kind, each tying a different kind of statement to a different kind of code: a paragraph and a function, a row of
+until someone runs `tessera accept`, and open again whenever a side reads something other than it did when it was accepted. A rule of this kind can tie different kinds of text together: a paragraph and a function, a row of
 a table and a function, an item of a list and recipes of a `justfile`, a code block and a whole YAML file, a section under a heading and one
 value of a TOML file, an item of a list in another document with a configuration value and a recipe, and a paragraph and a test.
 
@@ -101,8 +179,8 @@ A shape says what must hold of the entities it applies to, and reports each one 
 | `must` | A list of what must hold. Each is `{has: property, message: …}`, which fails for an entity with no such property, or `{select: …, message: …}`. |
 
 A `select` is a SPARQL SELECT of the entities that break the rule. `$this` is the focus entity, the properties the entities set are in the `rx:`
-prefix, and a second selected variable is shown as the value found wrong. In [`rulebook/recipes.yaml`](../rulebook/recipes.yaml) the shape
-`RecipeIsDescribed` asks that every recipe has `described`.
+prefix, and a second selected variable is shown as the value found wrong. The current [`rulebook/recipes.yaml`](../rulebook/recipes.yaml) uses
+`constraints:` to require `described` on every recipe.
 
 ## Faults
 
@@ -117,4 +195,4 @@ reports something it did not before; a shape without a fault is reported as `no 
 | `replace` | What it becomes. |
 | `none` | Instead of `file`, `find` and `replace`: why no edit of the project can inject this fault, and which test proves the shape instead. |
 
-The fault of `RecipeIsDescribed` removes the comment above the `default` recipe.
+The current rulebook expresses the same test as a `mutants:` entry: remove the comment above `default` and require `RecipeIsDescribed` to report it.

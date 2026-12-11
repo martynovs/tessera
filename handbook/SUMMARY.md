@@ -8,10 +8,7 @@
 
 # Reference
 
+- [The rulebook](rulebook.md)
 - [YAML structure](yaml-structure.md)
 - [Command line](cli.md)
 - [Glossary](reference/glossary.md)
-
-# Compatibility
-
-- [The rulebook](rulebook.md)
