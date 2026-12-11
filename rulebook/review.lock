@@ -73,21 +73,21 @@
       }
     },
     "the handbook describes the keys of a fault as the schema reads them": {
-      "rev": "0139619900690a6734193cced6d65a4b3ad1bca0",
+      "rev": "c1b9abc8a958e3ebfcaab4ca60eda63e3acd38df",
       "identity": "5ff52bb77c54",
       "origin": "rulebook/facts.yaml",
       "places": {
         "evidence crates/manifest/src/schema.rs ((enum_item name: (type_identifier) @n) @type (#eq? @n \"Fault\"))": "b78658710d2e",
-        "source handbook/rulebook.md Faults": "63023e0dd070"
+        "source handbook/rulebook.md Faults": "b4d5ea7c611e"
       }
     },
     "the handbook describes the keys of a shape as the schema reads them": {
-      "rev": "0139619900690a6734193cced6d65a4b3ad1bca0",
+      "rev": "c1b9abc8a958e3ebfcaab4ca60eda63e3acd38df",
       "identity": "0fd051f53147",
       "origin": "rulebook/facts.yaml",
       "places": {
         "evidence crates/manifest/src/schema.rs ([(struct_item name: (type_identifier) @n) (enum_item name: (type_identifier) @n)] @type (#match? @n \"^(Shape|On|Must)$\"))": "16fed9fbc05a",
-        "source handbook/rulebook.md Shapes": "5be8f4659ff4"
+        "source handbook/rulebook.md Shapes": "82a75995e95d"
       }
     },
     "the handbook describes the keys of an entity as the schema reads them": {
@@ -100,12 +100,12 @@
       }
     },
     "the handbook describes the kinds of check the schema has": {
-      "rev": "0139619900690a6734193cced6d65a4b3ad1bca0",
+      "rev": "c1b9abc8a958e3ebfcaab4ca60eda63e3acd38df",
       "identity": "68cfc8faab2c",
       "origin": "rulebook/facts.yaml",
       "places": {
         "evidence crates/manifest/src/schema.rs ((enum_item name: (type_identifier) @n) @type (#eq? @n \"Check\"))": "c9312bb0f366",
-        "source handbook/rulebook.md Checks": "f6432a63da4d"
+        "source handbook/rulebook.md Checks": "91f4813465f8"
       }
     },
     "the handbook lists the keys of a side as the schema reads them": {
