@@ -1,0 +1,4 @@
+repository: https://github.com/camdencheek/tree-sitter-dockerfile
+commit: 971acdd
+license: MIT
+refresh: just vendor-grammar dockerfile https://github.com/camdencheek/tree-sitter-dockerfile 971acdd MIT

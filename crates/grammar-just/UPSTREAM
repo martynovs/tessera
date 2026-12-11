@@ -1,0 +1,4 @@
+repository: https://github.com/IndianBoy42/tree-sitter-just
+commit: 5685543
+license: Apache-2.0
+refresh: just vendor-grammar just https://github.com/IndianBoy42/tree-sitter-just 5685543 Apache-2.0

@@ -1,0 +1,4 @@
+repository: https://github.com/perplexityai/treesitter-typespec
+commit: 44d5bdf
+license: Apache-2.0
+refresh: just vendor-grammar typespec

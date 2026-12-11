@@ -1,0 +1,81 @@
+# A tag `v<version>` builds `tessera` for Linux, macOS and Windows, on the platform of each, and publishes the archives as a GitHub release.
+# The assets are named `tessera-<version>-<target>.tar.gz` (`.zip` on Windows) and hold the binary at their root, which is what mise's
+# `github:` backend looks for: `"github:martynovs/tessera" = "<version>"` in a `mise.toml` installs it. Each archive is attested, and listed in
+# SHA256SUMS.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: build ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Linux is built on the oldest runner there is, so the binary runs where an older glibc is installed.
+          - { target: x86_64-unknown-linux-gnu, os: ubuntu-22.04, exe: "", archive: tar.gz }
+          - { target: aarch64-unknown-linux-gnu, os: ubuntu-22.04-arm, exe: "", archive: tar.gz }
+          - { target: aarch64-apple-darwin, os: macos-15, exe: "", archive: tar.gz }
+          - { target: x86_64-apple-darwin, os: macos-15-intel, exe: "", archive: tar.gz }
+          - { target: x86_64-pc-windows-msvc, os: windows-2022, exe: ".exe", archive: zip }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: rustup toolchain install
+      - name: The tag is the version of the crates
+        run: |
+          version=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name == "tessera") | .version')
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "the tag $GITHUB_REF_NAME is not the version $version of the crates" >&2
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Build
+        run: cargo build --release --locked -p tessera
+      - name: Pack
+        run: |
+          name="tessera-$VERSION-${{ matrix.target }}"
+          mkdir "$name"
+          cp ".cargo/target/release/tessera${{ matrix.exe }}" LICENSE-APACHE LICENSE-MIT NOTICE THIRD-PARTY-NOTICES.md README.md "$name/"
+          "$name/tessera${{ matrix.exe }}" --version
+          if [ "${{ matrix.archive }}" = zip ]; then 7z a "$name.zip" "$name" > /dev/null; else tar -czf "$name.tar.gz" "$name"; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}
+          path: tessera-*.${{ matrix.archive }}
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Checksums
+        run: cd dist && sha256sum tessera-*.tar.gz tessera-*.zip > SHA256SUMS && cat SHA256SUMS
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            dist/tessera-*.tar.gz
+            dist/tessera-*.zip
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes

@@ -1,0 +1,36 @@
+about: "Recipe documentation and dependencies in the justfile."
+entities:
+  - entity: Recipe
+    files: justfile
+    query: '(recipe_header name: (identifier) @recipe)'
+    give: "$recipe"
+    set: {name: "$recipe"}
+  - entity: Recipe
+    files: justfile
+    query: '((comment) @comment . (recipe (recipe_header name: (identifier) @recipe)))'
+    give: "$recipe"
+    set: {described: "$comment"}
+links:
+  - files: justfile
+    query: >-
+      (recipe_header name: (identifier) @recipe
+        (dependencies (dependency name: (identifier) @dependency)))
+    statements: "`Recipe:$recipe` `depends on` `Recipe:$dependency`"
+constraints:
+  - name: RecipeIsDescribed
+    entities: Recipe
+    props: described
+  - name: RecipeDependenciesAreAcyclic
+    entities: Recipe
+    must:
+      - acyclic: "depends on"
+        message: depends on itself through one or more recipes
+mutants:
+  - checks: RecipeIsDescribed
+    file: justfile
+    find: "# List available recipes.\ndefault:"
+    replace: "default:"
+  - checks: RecipeDependenciesAreAcyclic
+    file: justfile
+    find: "coverage: crap"
+    replace: "coverage: gate"

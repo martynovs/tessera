@@ -1,0 +1,4 @@
+repository: https://github.com/LegacyCodeHQ/tree-sitter-quint
+commit: 92e18fa
+license: Apache-2.0
+refresh: just vendor-grammar quint

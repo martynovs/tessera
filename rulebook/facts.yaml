@@ -1,0 +1,128 @@
+requirements:
+  - id: line-width
+    file: AGENTS.md
+    query: '((list_item) @item (#match? @item "Lines are at most"))'
+
+facts:
+  - name: the exit code of `tessera check` is 1 when anything disagrees and 0 when nothing does
+    source:
+      - file: README.md
+        query: '((paragraph (inline) @p) (#match? @p "The exit code is 1"))'
+    evidence:
+      - file: crates/cli/src/commands/project_check.rs
+        item: check_project
+
+  - name: "`tessera tree` prints the syntax tree of a file"
+    source:
+      - file: README.md
+        query: '((pipe_table_row) @row (#match? @row "tessera tree"))'
+        give: "$row"
+    evidence:
+      - file: crates/cli/src/commands/tree.rs
+        query: '((function_item name: (identifier) @n) @fn (#eq? @n "show_tree"))'
+        give: "$fn"
+
+  - name: THIRD-PARTY-NOTICES.md is written by `just notices`, and the gate fails when it is out of date
+    source:
+      - file: README.md
+        query: '((list_item) @item (#match? @item "THIRD-PARTY-NOTICES.md"))'
+        give: "$item"
+    evidence:
+      - file: justfile
+        query: '((recipe (recipe_header name: (identifier) @n)) @recipe (#match? @n "^notices(-check)?$"))'
+        give: "$recipe"
+
+  - name: the README names the check that reports missing recipes
+    source:
+      - file: README.md
+        query: '((paragraph (inline) @p) (#match? @p "every just recipe the documents name"))'
+    evidence:
+      - file: rulebook/checks.yaml
+        take: '(?m)^  - name: (?<name>(every just recipe|the README lists).+)$'
+        give: "$name"
+
+  - name: the README installs the package that is called tessera
+    source:
+      - file: README.md
+        item: "Install"
+        take: '(?s)(?<section>.+)'
+        give: "$section"
+    evidence:
+      - file: crates/cli/Cargo.toml
+        take: '(?m)^name = "(?<name>[a-z]+)"'
+        give: "$name"
+
+  - name: the maximum line width the documents state is the one the formatter and the lint keep
+    requirement: line-width
+    evidence:
+      - file: rustfmt.toml
+        take: 'max_width = (?<width>[0-9]+)'
+        give: "$width"
+      - file: justfile
+        query: '((recipe (recipe_header name: (identifier) @n)) @recipe (#eq? @n "lint"))'
+        give: "$recipe"
+
+  - name: Tessera judges itself, and the tests run its rulebook on the repository
+    source:
+      - file: README.md
+        query: '((paragraph (inline) @p) (#match? @p "^Tessera judges itself"))'
+        give: "$p"
+    evidence:
+      - file: crates/cli/tests/own_repository.rs
+        query: '((function_item name: (identifier) @n) @fn (#eq? @n "tessera_finds_its_own_repository_consistent"))'
+        give: "$fn"
+
+  - name: the handbook lists the keys of a side as the schema reads them
+    source:
+      - file: handbook/rulebook.md
+        item: "A side"
+        take: '(?s)(?<section>.+)'
+        give: "$section"
+    evidence:
+      - file: crates/manifest/src/schema.rs
+        query: '((struct_item name: (type_identifier) @n) @type (#eq? @n "Side"))'
+        give: "$type"
+
+  - name: the handbook describes the kinds of check the schema has
+    source:
+      - file: handbook/rulebook.md
+        item: "Checks"
+        take: '(?s)(?<section>.+)'
+        give: "$section"
+    evidence:
+      - file: crates/manifest/src/schema.rs
+        query: '((enum_item name: (type_identifier) @n) @type (#eq? @n "Check"))'
+        give: "$type"
+
+  - name: the handbook describes the keys of an entity as the schema reads them
+    source:
+      - file: handbook/rulebook.md
+        item: "Entities"
+        take: '(?s)(?<section>.+)'
+        give: "$section"
+    evidence:
+      - file: crates/manifest/src/schema.rs
+        query: '([(struct_item name: (type_identifier) @n) (enum_item name: (type_identifier) @n)] @type (#match? @n "^(Entity|Link)$"))'
+        give: "$type"
+
+  - name: the handbook describes the keys of a shape as the schema reads them
+    source:
+      - file: handbook/rulebook.md
+        item: "Shapes"
+        take: '(?s)(?<section>.+)'
+        give: "$section"
+    evidence:
+      - file: crates/manifest/src/schema.rs
+        query: '([(struct_item name: (type_identifier) @n) (enum_item name: (type_identifier) @n)] @type (#match? @n "^(Shape|On|Must)$"))'
+        give: "$type"
+
+  - name: the handbook describes the keys of a fault as the schema reads them
+    source:
+      - file: handbook/rulebook.md
+        item: "Faults"
+        take: '(?s)(?<section>.+)'
+        give: "$section"
+    evidence:
+      - file: crates/manifest/src/schema.rs
+        query: '((enum_item name: (type_identifier) @n) @type (#eq? @n "Fault"))'
+        give: "$type"

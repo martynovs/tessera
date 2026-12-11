@@ -1,0 +1,42 @@
+Tessera
+Copyright (c) 2026 Tessera contributors
+
+Tessera is licensed under either of the Apache License, Version 2.0 (LICENSE-APACHE) or the MIT licence (LICENSE-MIT), at your option.
+
+It includes the following third-party code, built into the binary. Their licence texts are in THIRD-PARTY-NOTICES.md, with those of the
+crates it depends on.
+
+Vendored tree-sitter grammars (generated parsers, unchanged but for the grammar.json and node-types.json left out):
+
+  tree-sitter grammar for dockerfile
+    source:  https://github.com/camdencheek/tree-sitter-dockerfile, commit 971acdd
+    licence: MIT
+    Copyright (c) 2021 Camden Cheek
+
+  tree-sitter grammar for gitignore
+    source:  https://github.com/shunsambongi/tree-sitter-gitignore, commit f4685bf
+    licence: MIT
+    Copyright (c) 2022 shunsambongi
+
+  tree-sitter grammar for just
+    source:  https://github.com/IndianBoy42/tree-sitter-just, commit 5685543
+    licence: Apache-2.0
+
+  tree-sitter grammar for quint
+    source:  https://github.com/LegacyCodeHQ/tree-sitter-quint, commit 92e18fa
+    licence: Apache-2.0
+
+  tree-sitter grammar for typespec
+    source:  https://github.com/perplexityai/treesitter-typespec, commit 44d5bdf
+    licence: Apache-2.0
+
+The NOTICE of the quint grammar, as its authors wrote it:
+
+    Copyright 2026-present, Legacy Code Headquarters (OPC) Private Limited.
+    
+    This product is licensed under the Apache License, Version 2.0.
+    
+    The recognition tables in src/quint_034_atn.h are generated from the Quint
+    0.34.0 ANTLR parser and grammar, copyright 2021-2025 Informal Systems and
+    Quint contributors, licensed under the Apache License, Version 2.0.
+    Source: https://github.com/informalsystems/quint/tree/v0.34.0

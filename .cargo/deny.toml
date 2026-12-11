@@ -1,0 +1,29 @@
+# The dependency policy `just deny` checks. Every exception, a `skip` or an `ignore`, says why where it is declared.
+
+[graph]
+all-features = true
+targets = ["x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu", "aarch64-apple-darwin"]
+
+[licenses]
+allow = ["Apache-2.0", "MIT", "Unicode-3.0", "Zlib"]
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
+skip = [
+    { crate = "hashbrown@0.14.5", reason = "dashmap 6, under oxigraph, pins 0.14; indexmap takes 0.17" },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+
+[advisories]
+yanked = "deny"
+unmaintained = "all"
+ignore = [
+    { id = "RUSTSEC-2026-0194", reason = "`quick-xml` 0.37.5 checks attribute names quadratically in a start tag. oxigraph 0.5.13, the newest, requires `^0.37` through oxrdfxml and sparesults, for the RDF/XML and SPARQL-results XML formats. This tool never reads either: it adds facts to an in-memory store and evaluates SPARQL on it, so no XML is parsed. Drop this when oxigraph moves to a fixed `quick-xml`" },
+    { id = "RUSTSEC-2026-0195", reason = "`quick-xml` 0.37.5 lets `NsReader` allocate without bound for namespace declarations: the same crate, for the same reason as RUSTSEC-2026-0194, and no XML is parsed. Drop this when oxigraph moves to a fixed `quick-xml`" },
+    { id = "RUSTSEC-2024-0449", reason = "`unsafe-libyaml` is unmaintained, with no safe upgrade. `serde_yaml_ng`, which reads the rulebook's YAML files, links it, and so does every serde YAML crate that is not a rewrite. What it reads is the rulebook's own files, written by the people who run the tool, and not input from outside. Drop this when the YAML reading moves to a parser in safe Rust, such as `serde-saphyr`" },
+]

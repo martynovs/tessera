@@ -1,0 +1,23 @@
+[package]
+name = "tessera-manifest"
+description = "What a rulebook says: the schema of its YAML files, and every section of them put together."
+edition.workspace = true
+rust-version.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+autotests = false
+
+[[test]]
+name = "main"
+path = "tests/main.rs"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_yaml_ng = "0.10"
+schemars = "1"
+thiserror = "2"
+
+[lints]
+workspace = true

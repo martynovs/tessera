@@ -1,0 +1,22 @@
+[book]
+title = "Tessera Handbook"
+src = "."
+
+[build]
+build-dir = "../tmp/handbook"
+create-missing = false
+
+[preprocessor.termlink]
+before = ["pele"]
+glossary-path = "reference/glossary.md"
+case-sensitive = false
+link-first-only = true
+split-pattern = "Avoid:"
+process-glossary = true
+
+[preprocessor.pele]
+command = "mdbook-pele"
+
+[output.html]
+additional-js = ["assets/pele.global.js", "assets/pele-init.js"]
+additional-css = ["assets/pele.css"]

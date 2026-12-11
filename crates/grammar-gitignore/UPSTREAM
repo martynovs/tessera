@@ -1,0 +1,4 @@
+repository: https://github.com/shunsambongi/tree-sitter-gitignore
+commit: f4685bf
+license: MIT
+refresh: just vendor-grammar gitignore

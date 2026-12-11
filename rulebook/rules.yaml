@@ -1,0 +1,12 @@
+facts:
+  - name: Acceptance does not rewrite YAML or project files
+    source:
+      - file: README.md
+        query: '((paragraph (inline) @p) (#match? @p "rewrite the YAML or the project files"))'
+    statements:
+      - "`Tessera` must not `rewrite` `YAML`"
+      - "`Tessera` must not `rewrite` `project files`"
+rules:
+  - name: The no-rewrite policy covers YAML and project files
+    for: "`$tool` must not `rewrite` `YAML`"
+    require: "`$tool` must not `rewrite` `project files`"

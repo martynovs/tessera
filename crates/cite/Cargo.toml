@@ -1,0 +1,25 @@
+[package]
+name = "tessera-cite"
+description = "Finding what a reference points at, and what a query captures, in the text of a file: tree-sitter, with no input or output."
+edition.workspace = true
+rust-version.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+autotests = false
+
+[[test]]
+name = "main"
+path = "tests/main.rs"
+
+[dependencies]
+tessera-grammars = { path = "../grammars" }
+tessera-tidy = { path = "../tidy" }
+streaming-iterator = "0.1"
+thiserror = "2"
+tree-sitter = "0.27"
+serde_json = "1.0.157"
+fancy-regex = "0.21.0"
+
+[lints]
+workspace = true
