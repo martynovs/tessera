@@ -1220,9 +1220,9 @@ dependencies = [
 
 [[package]]
 name = "tree-sitter-quint"
-version = "0.1.0"
+version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0802551ad19074fb9fa24b486fc3c665ebe8c8b405cd5e0ff35b99f761eeb41f"
+checksum = "435c9260672c87d9932d35860674eeab3f0ba554677a57f909bedd3a4846b9a7"
 dependencies = [
  "cc",
  "tree-sitter-language",

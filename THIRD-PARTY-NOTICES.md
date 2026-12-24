@@ -2280,7 +2280,7 @@ Used by:
 
 Used by:
 
-- [tree-sitter-quint 0.1.0](https://github.com/martynovs/tree-sitter-quint)
+- [tree-sitter-quint 0.1.1](https://github.com/martynovs/tree-sitter-quint)
 
 ```text
                                  Apache License
