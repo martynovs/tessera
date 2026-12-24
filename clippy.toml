@@ -1,0 +1,11 @@
+allow-indexing-slicing-in-tests = true
+allow-panic-in-tests = true
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-dbg-in-tests = true
+
+# Proper nouns that `clippy::doc_markdown` should not demand backticks around. `..` keeps clippy's defaults.
+doc-valid-idents = ["..", "SHACL", "SPARQL", "TypeSpec", "Quint", "TLA", "Oxigraph", "YAML", "JSON", "Markdown"]
+
+# A function taking ten arguments is allowed; more needs an `#[expect]` with its reason.
+too-many-arguments-threshold = 10

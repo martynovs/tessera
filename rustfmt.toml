@@ -1,0 +1,2 @@
+# Lines of at most 160 columns, in comments and strings too (`just lint` checks what the formatter cannot wrap).
+max_width = 160

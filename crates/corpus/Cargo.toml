@@ -1,0 +1,20 @@
+[package]
+name = "tessera-corpus"
+description = "What the tools read of a project: a file by its path, and the files a list of globs names. No input or output here."
+edition.workspace = true
+rust-version.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+autotests = false
+
+[[test]]
+name = "main"
+path = "tests/main.rs"
+
+[dependencies]
+globset = "0.4"
+thiserror = "2"
+
+[lints]
+workspace = true

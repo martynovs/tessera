@@ -1,0 +1,5 @@
+/target/
+/.cargo/target/
+/tmp/
+/.claude/settings.local.json
+/.claude/.cc-writes/

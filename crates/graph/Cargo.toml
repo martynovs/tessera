@@ -1,0 +1,29 @@
+[package]
+name = "tessera-graph"
+description = "What the documents and the code say, read by queries into facts, and the shapes those facts must satisfy. No input or output here."
+edition.workspace = true
+rust-version.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+autotests = false
+
+[[test]]
+name = "main"
+path = "tests/main.rs"
+
+[dependencies]
+fancy-regex = "0.21"
+heck = "0.5.0"
+oxigraph = { version = "0.5", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["raw_value"] }
+sha1 = "0.11"
+tessera-cite = { path = "../cite" }
+tessera-corpus = { path = "../corpus" }
+tessera-manifest = { path = "../manifest" }
+tessera-tidy = { path = "../tidy" }
+thiserror = "2"
+
+[lints]
+workspace = true

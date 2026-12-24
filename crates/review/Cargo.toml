@@ -1,0 +1,29 @@
+[package]
+name = "tessera-review"
+description = "What a person is asked to read when what a statement rests on moves: evidence, claims, reviewed checks, and what is wrong with them. No input or output here."
+edition.workspace = true
+rust-version.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+autotests = false
+
+[[test]]
+name = "main"
+path = "tests/main.rs"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_yaml_ng = "0.10"
+sha1 = "0.11"
+tessera-cite = { path = "../cite" }
+tessera-corpus = { path = "../corpus" }
+tessera-graph = { path = "../graph" }
+tessera-manifest = { path = "../manifest" }
+tessera-tidy = { path = "../tidy" }
+thiserror = "2"
+
+
+[lints]
+workspace = true

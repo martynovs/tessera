@@ -1,0 +1,4 @@
+# Build into a repo-local `.cargo/target/` instead of the machine-global target directory, so that another checkout's stale artifacts
+# never satisfy this one's build.
+[build]
+target-dir = ".cargo/target"

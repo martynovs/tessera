@@ -1,0 +1,13 @@
+# The licences of what the binary is made of, as `just notices` writes them into THIRD-PARTY-NOTICES.md. The same four as .cargo/deny.toml allows.
+accepted = ["Apache-2.0", "MIT", "Unicode-3.0", "Zlib"]
+# The platforms the releases are built for, which is every dependency that can be linked in.
+targets = [
+    "x86_64-unknown-linux-gnu",
+    "aarch64-unknown-linux-gnu",
+    "aarch64-apple-darwin",
+    "x86_64-apple-darwin",
+    "x86_64-pc-windows-msvc",
+]
+# What only builds or tests the binary is not part of it.
+ignore-build-dependencies = true
+ignore-dev-dependencies = true
