@@ -1,7 +1,7 @@
 {
   "version": 1,
   "accepted": {},
-  "latest_accepted_rev": "dc0947cf62c142cf7348693a8203a38bcd746deb",
+  "latest_accepted_rev": "9d05cc253dda765f6e01f5199eedb3d63657b7b9",
   "requirements": {
     "line-width": {
       "rev": "0139619900690a6734193cced6d65a4b3ad1bca0",
@@ -19,12 +19,12 @@
       }
     },
     "THIRD-PARTY-NOTICES.md is written by `just notices`, and the gate fails when it is out of date": {
-      "rev": "dc0947cf62c142cf7348693a8203a38bcd746deb",
+      "rev": "9d05cc253dda765f6e01f5199eedb3d63657b7b9",
       "identity": "77c457fc8e18",
       "origin": "rulebook/facts.yaml",
       "places": {
         "evidence justfile ((recipe name: (identifier) @n) @recipe (#match? @n \"^notices(-check)?$\")) [selector:b81133f31748]": "matches:4c2113bef86d",
-        "source README.md ((list_item) @item (#match? @item \"THIRD-PARTY-NOTICES.md\")) [selector:4dda397b36f7]": "matches:63689eb93b31"
+        "source README.md ((list_item) @item (#match? @item \"THIRD-PARTY-NOTICES.md\")) [selector:4dda397b36f7]": "matches:cc75b9ea2aa6"
       }
     },
     "Tessera judges itself, and the tests run its rulebook on the repository": {
@@ -118,11 +118,11 @@
       }
     },
     "the maximum line width the documents state is the one the formatter and the lint keep": {
-      "rev": "dc0947cf62c142cf7348693a8203a38bcd746deb",
+      "rev": "9d05cc253dda765f6e01f5199eedb3d63657b7b9",
       "identity": "18d7f2a17577",
       "origin": "rulebook/facts.yaml",
       "places": {
-        "evidence justfile ((recipe name: (identifier) @n) @recipe (#eq? @n \"lint\")) [selector:eeb501999117]": "matches:d2abafc342ea",
+        "evidence justfile ((recipe name: (identifier) @n) @recipe (#eq? @n \"lint\")) [selector:eeb501999117]": "matches:b8fd2fe52c26",
         "evidence rustfmt.toml max_width = (?<width>[0-9]+) [selector:5729a8cd4ee1]": "matches:fb5a79a71d45",
         "requirement line-width": "ea88b89b390c"
       }
