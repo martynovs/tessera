@@ -5,7 +5,7 @@ default:
 # Per-function line-coverage floor (percent), and the CRAP threshold.
 cov_floor := "90"
 crap_threshold := "29"
-crap_excludes := "--exclude 'tmp/**' --exclude '**/tests/**' --exclude '**/build.rs' --exclude 'crates/grammar-*/**'"
+crap_excludes := "--exclude 'tmp/**' --exclude '**/tests/**'"
 
 # Run the tools: `just run --help`, `just run graph --project <repository> --rulebook <directory>`.
 run *args:
@@ -27,11 +27,11 @@ fmt:
 fmt-check:
     cargo fmt --all --check && echo "every file is formatted"
 
-# Lines of at most 160 columns in what the formatter cannot wrap (comments, strings); the vendored parsers are not ours.
+# Lines of at most 160 columns in what the formatter cannot wrap (comments, strings).
 [script("bash")]
 lint:
     set -euo pipefail
-    if rg -n --glob '*.rs' --glob '!crates/grammar-*/**' '.{161,}' crates; then echo "lines of more than 160 columns" >&2; exit 1; fi
+    if rg -n --glob '*.rs' '.{161,}' crates; then echo "lines of more than 160 columns" >&2; exit 1; fi
     echo "no line over 160 columns"
 
 # Run every test, once, with coverage (the data `coverage` reads), and fail on a function over the CRAP threshold.
@@ -67,11 +67,11 @@ deps:
     cargo machete crates
     cargo deny --config .cargo/deny.toml check
 
-# Write NOTICE and THIRD-PARTY-NOTICES.md: the vendored grammars and the crates linked in, with their licences.
+# Write NOTICE and THIRD-PARTY-NOTICES.md: the crates linked in, with their licences.
 notices:
     scripts/notices.sh .
 
-# Fail when NOTICE or THIRD-PARTY-NOTICES.md is not what `just notices` writes now (a dependency or a vendored grammar changed).
+# Fail when NOTICE or THIRD-PARTY-NOTICES.md is not what `just notices` writes now (a dependency changed).
 [script("bash")]
 notices-check:
     set -euo pipefail

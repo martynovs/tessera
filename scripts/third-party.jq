@@ -1,5 +1,5 @@
 # The registry crates of `cargo about generate --format json`, as Markdown: the licences in use, then each licence text with the crates under it.
-# The workspace's own crates have no source, and the vendored grammars are told in their own section.
+# The workspace's own crates have no source.
 def sorted: sort_by(.crate.name);
 def link: "- [\(.crate.name) \(.crate.version)](\(.crate.repository // "https://crates.io/crates/\(.crate.name)"))";
 

@@ -21,7 +21,7 @@ jobs:
       - name: Gate
         run: mise exec -- just gate
 
-  # The release builds for Windows, so the vendored C parsers and the binary are built there on every change.
+  # The release builds for Windows, so the C tree-sitter parsers and the binary are built there on every change.
   windows:
     runs-on: windows-2022
     steps:
