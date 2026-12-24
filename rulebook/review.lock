@@ -1,7 +1,7 @@
 {
   "version": 1,
   "accepted": {},
-  "latest_accepted_rev": "0139619900690a6734193cced6d65a4b3ad1bca0",
+  "latest_accepted_rev": "dc0947cf62c142cf7348693a8203a38bcd746deb",
   "requirements": {
     "line-width": {
       "rev": "0139619900690a6734193cced6d65a4b3ad1bca0",
@@ -15,16 +15,16 @@
       "identity": "0e3faa4aa181",
       "origin": "rulebook/rules.yaml",
       "places": {
-        "source README.md ((paragraph (inline) @p) (#match? @p \"rewrite the YAML or the project files\"))": "6992ec287c19"
+        "source README.md ((paragraph (inline) @p) (#match? @p \"rewrite the YAML or the project files\")) [selector:3fe7b0b06d78]": "matches:c1ca073ae02d"
       }
     },
     "THIRD-PARTY-NOTICES.md is written by `just notices`, and the gate fails when it is out of date": {
-      "rev": "0139619900690a6734193cced6d65a4b3ad1bca0",
-      "identity": "b37d41319d00",
+      "rev": "dc0947cf62c142cf7348693a8203a38bcd746deb",
+      "identity": "77c457fc8e18",
       "origin": "rulebook/facts.yaml",
       "places": {
-        "evidence justfile ((recipe (recipe_header name: (identifier) @n)) @recipe (#match? @n \"^notices(-check)?$\"))": "2dbdf8374f84",
-        "source README.md ((list_item) @item (#match? @item \"THIRD-PARTY-NOTICES.md\"))": "de9966ca05a5"
+        "evidence justfile ((recipe name: (identifier) @n) @recipe (#match? @n \"^notices(-check)?$\")) [selector:b81133f31748]": "matches:4c2113bef86d",
+        "source README.md ((list_item) @item (#match? @item \"THIRD-PARTY-NOTICES.md\")) [selector:4dda397b36f7]": "matches:63689eb93b31"
       }
     },
     "Tessera judges itself, and the tests run its rulebook on the repository": {
@@ -32,8 +32,8 @@
       "identity": "31ef7d5b2853",
       "origin": "rulebook/facts.yaml",
       "places": {
-        "evidence crates/cli/tests/own_repository.rs ((function_item name: (identifier) @n) @fn (#eq? @n \"tessera_finds_its_own_repository_consistent\"))": "6d71a2cb385d",
-        "source README.md ((paragraph (inline) @p) (#match? @p \"^Tessera judges itself\"))": "2ef97a58445f"
+        "evidence crates/cli/tests/own_repository.rs ((function_item name: (identifier) @n) @fn (#eq? @n \"tessera_finds_its_own_repository_consistent\")) [selector:fac611f490b9]": "matches:d7cdfcea6f2e",
+        "source README.md ((paragraph (inline) @p) (#match? @p \"^Tessera judges itself\")) [selector:12cf5a10f6b6]": "matches:3fc207c8084d"
       }
     },
     "`tessera tree` prints the syntax tree of a file": {
@@ -41,8 +41,8 @@
       "identity": "bbf914c8de34",
       "origin": "rulebook/facts.yaml",
       "places": {
-        "evidence crates/cli/src/commands/tree.rs ((function_item name: (identifier) @n) @fn (#eq? @n \"show_tree\"))": "c39dfc8b323b",
-        "source README.md ((pipe_table_row) @row (#match? @row \"tessera tree\"))": "3fcb95e81c88"
+        "evidence crates/cli/src/commands/tree.rs ((function_item name: (identifier) @n) @fn (#eq? @n \"show_tree\")) [selector:4d2b9d7878cd]": "matches:b9dcc64b3d06",
+        "source README.md ((pipe_table_row) @row (#match? @row \"tessera tree\")) [selector:28ae25edc8be]": "matches:1c6a361dc4e7"
       }
     },
     "the README installs the package that is called tessera": {
@@ -50,8 +50,8 @@
       "identity": "4382ff4fb4dd",
       "origin": "rulebook/facts.yaml",
       "places": {
-        "evidence crates/cli/Cargo.toml (?m)^name = \"(?<name>[a-z]+)\"": "4e20469e6b8b",
-        "source README.md Install": "fd292975f6d8"
+        "evidence crates/cli/Cargo.toml (?m)^name = \"(?<name>[a-z]+)\" [selector:d61c3a1e90ec]": "matches:48d865ab5de7",
+        "source README.md Install [selector:d206012225c7]": "matches:de8ace9d5665"
       }
     },
     "the README names the check that reports missing recipes": {
@@ -59,8 +59,8 @@
       "identity": "7db11252c7cb",
       "origin": "rulebook/facts.yaml",
       "places": {
-        "evidence rulebook/checks.yaml (?m)^  - name: (?<name>(every just recipe|the README lists).+)$": "b0d757b91fc7",
-        "source README.md ((paragraph (inline) @p) (#match? @p \"every just recipe the documents name\"))": "c167a2860f1c"
+        "evidence rulebook/checks.yaml (?m)^  - name: (?<name>(every just recipe|the README lists).+)$ [selector:15737a31f449]": "matches:db551abfe85c",
+        "source README.md ((paragraph (inline) @p) (#match? @p \"every just recipe the documents name\")) [selector:840987e282b7]": "matches:2eae522f3924"
       }
     },
     "the exit code of `tessera check` is 1 when anything disagrees and 0 when nothing does": {
@@ -77,8 +77,8 @@
       "identity": "5ff52bb77c54",
       "origin": "rulebook/facts.yaml",
       "places": {
-        "evidence crates/manifest/src/schema.rs ((enum_item name: (type_identifier) @n) @type (#eq? @n \"Fault\"))": "b78658710d2e",
-        "source handbook/rulebook.md Faults": "b4d5ea7c611e"
+        "evidence crates/manifest/src/schema.rs ((enum_item name: (type_identifier) @n) @type (#eq? @n \"Fault\")) [selector:8325ad6db500]": "matches:45c839ef46fa",
+        "source handbook/rulebook.md Faults [selector:d97d3dff0b17]": "matches:7aa7a5e474e3"
       }
     },
     "the handbook describes the keys of a shape as the schema reads them": {
@@ -86,8 +86,8 @@
       "identity": "0fd051f53147",
       "origin": "rulebook/facts.yaml",
       "places": {
-        "evidence crates/manifest/src/schema.rs ([(struct_item name: (type_identifier) @n) (enum_item name: (type_identifier) @n)] @type (#match? @n \"^(Shape|On|Must)$\"))": "16fed9fbc05a",
-        "source handbook/rulebook.md Shapes": "82a75995e95d"
+        "evidence crates/manifest/src/schema.rs ([(struct_item name: (type_identifier) @n) (enum_item name: (type_identifier) @n)] @type (#match? @n \"^(Shape|On|Must)$\")) [selector:a11e18112405]": "matches:9122d0baa5a6",
+        "source handbook/rulebook.md Shapes [selector:0b940c6d84ce]": "matches:16831f561275"
       }
     },
     "the handbook describes the keys of an entity as the schema reads them": {
@@ -95,8 +95,8 @@
       "identity": "57a777104403",
       "origin": "rulebook/facts.yaml",
       "places": {
-        "evidence crates/manifest/src/schema.rs ([(struct_item name: (type_identifier) @n) (enum_item name: (type_identifier) @n)] @type (#match? @n \"^(Entity|Link)$\"))": "8aca4bb4ba8e",
-        "source handbook/rulebook.md Entities": "0c871da34bc0"
+        "evidence crates/manifest/src/schema.rs ([(struct_item name: (type_identifier) @n) (enum_item name: (type_identifier) @n)] @type (#match? @n \"^(Entity|Link)$\")) [selector:dfe79198b06c]": "matches:72554d2f0f73",
+        "source handbook/rulebook.md Entities [selector:791c3dc72b99]": "matches:ba3fc7cc7cee"
       }
     },
     "the handbook describes the kinds of check the schema has": {
@@ -104,8 +104,8 @@
       "identity": "68cfc8faab2c",
       "origin": "rulebook/facts.yaml",
       "places": {
-        "evidence crates/manifest/src/schema.rs ((enum_item name: (type_identifier) @n) @type (#eq? @n \"Check\"))": "c9312bb0f366",
-        "source handbook/rulebook.md Checks": "91f4813465f8"
+        "evidence crates/manifest/src/schema.rs ((enum_item name: (type_identifier) @n) @type (#eq? @n \"Check\")) [selector:cd862ef5ff8b]": "matches:31c7da4db944",
+        "source handbook/rulebook.md Checks [selector:bbdf5753057f]": "matches:e8973b65db95"
       }
     },
     "the handbook lists the keys of a side as the schema reads them": {
@@ -113,17 +113,17 @@
       "identity": "29a165b2f725",
       "origin": "rulebook/facts.yaml",
       "places": {
-        "evidence crates/manifest/src/schema.rs ((struct_item name: (type_identifier) @n) @type (#eq? @n \"Side\"))": "b18f38ac5b0a",
-        "source handbook/rulebook.md A side": "4a9728ac7c32"
+        "evidence crates/manifest/src/schema.rs ((struct_item name: (type_identifier) @n) @type (#eq? @n \"Side\")) [selector:5ffaa6811d7c]": "matches:7d586c5f5c2f",
+        "source handbook/rulebook.md A side [selector:02521856fcd2]": "matches:53559e6785f5"
       }
     },
     "the maximum line width the documents state is the one the formatter and the lint keep": {
-      "rev": "0139619900690a6734193cced6d65a4b3ad1bca0",
-      "identity": "8850ace60993",
+      "rev": "dc0947cf62c142cf7348693a8203a38bcd746deb",
+      "identity": "18d7f2a17577",
       "origin": "rulebook/facts.yaml",
       "places": {
-        "evidence justfile ((recipe (recipe_header name: (identifier) @n)) @recipe (#eq? @n \"lint\"))": "1ee9032ff6ab",
-        "evidence rustfmt.toml max_width = (?<width>[0-9]+)": "be057d4ca44c",
+        "evidence justfile ((recipe name: (identifier) @n) @recipe (#eq? @n \"lint\")) [selector:eeb501999117]": "matches:d2abafc342ea",
+        "evidence rustfmt.toml max_width = (?<width>[0-9]+) [selector:5729a8cd4ee1]": "matches:fb5a79a71d45",
         "requirement line-width": "ea88b89b390c"
       }
     }
