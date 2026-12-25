@@ -26,7 +26,7 @@ jobs:
           # Linux is built on the oldest runner there is, so the binary runs where an older glibc is installed.
           - { target: x86_64-unknown-linux-gnu, os: ubuntu-22.04, exe: "", archive: tar.gz }
           - { target: aarch64-unknown-linux-gnu, os: ubuntu-22.04-arm, exe: "", archive: tar.gz }
-          - { target: aarch64-apple-darwin, os: macos-15, exe: "", archive: tar.gz }
+          - { target: aarch64-apple-darwin, os: macos-latest, exe: "", archive: tar.gz }
           - { target: x86_64-apple-darwin, os: macos-15-intel, exe: "", archive: tar.gz }
           - { target: x86_64-pc-windows-msvc, os: windows-2022, exe: ".exe", archive: zip }
     steps:
